@@ -8,22 +8,10 @@
 .text
 main:
 
-	# BLOCK1: Write the prompt to the terminal (stdout)
-	#a0 = STDOUT (1) --> output stream
-	# a1 = address of prompt --> base address of string
-	# a2 = prompt_end - prompt --> length of string in bytes
-	# a7 = __NR_WRITE (64) --> system call number for write
-	# a0 = number of bytes written -- > This is Returned
-	li a7, __NR_WRITE
-	li a0, STDOUT
-	la a1, prompt
-	addi  a2, zero, prompt_end - prompt        
-	ecall
-	# PROCEDURE PLAN FOR BLOCK 1
-	# write_string(buf=a1, bytes=a2) --> returns a0 bytes written
-	# la a0, prompt
-    # addi a1, zero, prompt_end - prompt
-    # jal ra, write_string
+	# write_string(prompt, length)
+	la a0, prompt
+	addi a1, zero, prompt_end - prompt
+	jal ra, write_string
 
 	#  BLOCK2: Read up to 100 characters from the terminal (stdin)
 	# a0 = STDIN (0) --> input stream
@@ -42,23 +30,30 @@ main:
     # addi a1, zero, buf_end - buf
     # jal ra, read_string
 
-	# BLOCK3: Write the just read characters to the terminal (stdout)
-	# a0 = STDOUT (1) --> output stream
-    # a1 = buf --> base address of string to print
-    # a2 = bytes read from BLOCK2 (stored in a0 after read_string) --> length to write
-    # a7 = __NR_WRITE (64)
-	addi a2, a0, 0
-	li a7, __NR_WRITE
-	li a0, STDOUT
-	la a1, buf
-	ecall
-	# PROCEDURE PLAN FOR BLOCK 3
-	# write_string(buf=a1, bytes=a2) → returns a0 bytes written
-	# mv a1, a0
-    # la a0, buf
-    # jal ra, write_string
+	# write_string(buf, bytes_read)
+	mv a1, a0
+	la a0, buf
+	jal ra, write_string
 
 	j halt
+
+# write_string(buf=a1, bytes=a2)
+write_string:
+	addi sp, sp, -4        # allocate stack space
+	sw ra, 0(sp)           # save return address
+
+	mv t0, a0              # save buffer pointer (a0)
+	mv t1, a1              # save byte count (a1)
+
+	li a7, __NR_WRITE      # write
+	li a0, STDOUT          # stdout
+	mv a1, t0              # buffer
+	mv a2, t1              # length
+	ecall                  # perform write
+
+	lw ra, 0(sp)           # restore return address
+	addi sp, sp, 4         # deallocate stack
+	jalr x0, 0(ra)         # return
 
 halt:
 	ebreak
