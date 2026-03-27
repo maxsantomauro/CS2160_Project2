@@ -7,6 +7,12 @@
 
 .text
 main:
+    # Temporary test
+    li a0, STDOUT                 # a0 = stdout
+    la a1, prompt                # a1 = address of string
+    addi a2, zero, prompt_end - prompt      # a2 = length
+    li a7, __NR_WRITE            # system call write
+    ecall
 
 	# call puts
 	
@@ -26,13 +32,13 @@ halt:
 # PROCEDURES GO HERE
 
 getchar:
-
+    jalr x0, 0(ra) 
 
 putchar:
-
+    jalr x0, 0(ra)
 
 gets:
-
+    jalr x0, 0(ra)
 
 puts:
 
