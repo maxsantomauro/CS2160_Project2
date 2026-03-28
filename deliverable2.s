@@ -8,9 +8,8 @@
 .text
 main:
     # Temporary test character 'A' using putchar
-    li a0, 65          # ASCII A
+    li a0, getchar          # ASCII A
     jal ra, putchar    # call putchar
-
 	# call puts
 	
 
@@ -28,6 +27,18 @@ halt:
 
 # PROCEDURES GO HERE
 getchar:
+    addi sp, sp, -16        # allocate stack
+
+    li a7, __NR_READ
+    li a0, STDIN
+    mv a1, sp               # buffer = stack
+    li a2, 1
+    ecall
+
+    lb t0, 0(sp)            # load character
+    mv a0, t0               # return char
+
+    addi sp, sp, 16
     jalr x0, 0(ra) 
 
 putchar:
