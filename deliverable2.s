@@ -7,16 +7,13 @@
 
 .text
 main:
-    # Temporary test character 'A' using putchar
-    li a0, getchar          # ASCII A
-    jal ra, putchar    # call putchar
-	# call puts
-	
+    # call puts (prompt)
+    
+    # call gets (buf)
+    la a0, buf
+    jal ra, gets	
 
-	# call gets
-
-	
-	# call puts
+	# call puts (buf)
 
 	j halt
 
@@ -25,7 +22,7 @@ halt:
 	j halt
 
 
-# PROCEDURES GO HERE
+# Read one character
 getchar:
     addi sp, sp, -16        # allocate stack
 
@@ -41,6 +38,7 @@ getchar:
     addi sp, sp, 16
     jalr x0, 0(ra) 
 
+# Print one character
 putchar:
     addi sp, sp, -16        # allocate stack space
     mv t0, a0               # save original char in t0
@@ -58,9 +56,28 @@ putchar:
     addi sp, sp, 16
     jalr x0, 0(ra)
 
+# Read string until newline
 gets:
-    jalr x0, 0(ra)
+    mv t0, a0          # buffer pointer
 
+    gets_loop:
+        jal ra, getchar
+
+        blt a0, zero, done
+
+        sb a0, 0(t0)
+
+        li t1, 10          # newline
+        beq a0, t1, done
+
+        addi t0, t0, 1
+        j gets_loop
+
+    done:
+        sb zero, 0(t0)     # null terminate
+        jalr x0, 0(ra)     
+
+# Print string
 puts:
 
 
