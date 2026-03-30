@@ -8,13 +8,15 @@
 .text
 main:
     # call puts (prompt)
+
     
     # call gets (buf)
     la a0, buf
     jal ra, gets	
-
+    
 	# call puts (buf)
 
+    
 	j halt
 
 halt:
@@ -49,36 +51,33 @@ putchar:
     li a2, 1                 # write 1 byte
     ecall
     mv a0, t0                # restore char for return
-    addi sp, sp, 16          # deallocate stack
-    jalr x0, 0(ra)
-
-    # Restore stack
-    addi sp, sp, 16
+    addi sp, sp, 16          # restore stack
     jalr x0, 0(ra)
 
 # Read string until newline
 gets:
-    mv t0, a0          # buffer pointer
-
-    gets_loop:
-        jal ra, getchar
-
-        blt a0, zero, done
-
-        sb a0, 0(t0)
-
-        li t1, 10          # newline
-        beq a0, t1, done
-
-        addi t0, t0, 1
-        j gets_loop
-
-    done:
-        sb zero, 0(t0)     # null terminate
-        jalr x0, 0(ra)     
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    mv s0, a0
+gets_loop:
+    jal ra, getchar
+    blt a0, zero, gets_done
+    li t1, 10
+    beq a0, t1, gets_done
+    sb a0, 0(s0)
+    addi s0, s0, 1
+    j gets_loop
+gets_done:
+    sb zero, 0(s0)
+    lw ra, 12(sp)
+    lw s0, 8(sp)
+    addi sp, sp, 16
+    jalr x0, 0(ra)     
 
 # Print string
 puts:
+
 
 
 .data
